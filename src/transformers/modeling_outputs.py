@@ -444,6 +444,7 @@ class MoeCausalLMOutputWithPast(ModelOutput):
     hidden_states: Optional[tuple[torch.FloatTensor, ...]] = None
     attentions: Optional[tuple[torch.FloatTensor, ...]] = None
     router_logits: Optional[tuple[torch.FloatTensor]] = None
+    tokens_per_expert: Optional[torch.FloatTensor] = None
 
 
 @dataclass

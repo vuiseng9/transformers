@@ -107,7 +107,7 @@ class OlmoeConfig(PretrainedConfig):
     ```"""
 
     model_type = "olmoe"
-    keys_to_ignore_at_inference = ["past_key_values"]
+    keys_to_ignore_at_inference = ["past_key_values", "aux_loss", "router_logits", "tokens_per_expert"]
 
     def __init__(
         self,
@@ -133,9 +133,10 @@ class OlmoeConfig(PretrainedConfig):
         clip_qkv=None,
         num_experts_per_tok=8,
         num_experts=64,
-        output_router_logits=False,
+        output_router_logits=True,
         router_aux_loss_coef=0.01,
         norm_topk_prob=False,
+        enable_lbl=False,
         **kwargs,
     ):
         self.vocab_size = vocab_size
@@ -164,6 +165,7 @@ class OlmoeConfig(PretrainedConfig):
         self.output_router_logits = output_router_logits
         self.router_aux_loss_coef = router_aux_loss_coef
         self.norm_topk_prob = norm_topk_prob
+        self.enable_lbl = enable_lbl
         # Validate the correctness of rotary position embeddings parameters
         # BC: if there is a 'type' field, move it to 'rope_type'.
         if self.rope_scaling is not None and "type" in self.rope_scaling:

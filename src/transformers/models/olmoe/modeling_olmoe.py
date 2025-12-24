@@ -123,7 +123,7 @@ def load_balancing_loss_func(
     overall_loss = torch.sum(
         tokens_per_expert[:, rank : rank + routing_weights.shape[1]] * router_prob_per_expert.unsqueeze(0)
     )
-    return overall_loss * num_experts
+    return overall_loss * num_experts, tokens_per_expert
 
 
 class OlmoeRMSNorm(nn.Module):
@@ -1068,13 +1068,13 @@ class OlmoeForCausalLM(OlmoePreTrainedModel, GenerationMixin):
 
         aux_loss = None
         if output_router_logits:
-            aux_loss = load_balancing_loss_func(
+            aux_loss, tokens_per_expert = load_balancing_loss_func(
                 outputs.router_logits if return_dict else outputs[-1],
                 self.num_experts,
                 self.num_experts_per_tok,
                 attention_mask,
             )
-            if labels is not None:
+            if labels is not None and self.config.enable_lbl is True:
                 loss += self.router_aux_loss_coef * aux_loss.to(loss.device)  # make sure to reside in the same device
 
         if not return_dict:
@@ -1091,6 +1091,7 @@ class OlmoeForCausalLM(OlmoePreTrainedModel, GenerationMixin):
             hidden_states=outputs.hidden_states,
             attentions=outputs.attentions,
             router_logits=outputs.router_logits,
+            tokens_per_expert=tokens_per_expert if output_router_logits else None,
         )
 
 
